@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Encuesta de Urgencias</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #e0f7fa, #fff);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .container {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      padding: 30px;
+      max-width: 700px;
+      width: 95%;
+      text-align: center;
+    }
+    h1 {
+      margin-bottom: 20px;
+      color: #00796b;
+    }
+    .traffic-light {
+      width: 120px;
+      background: #333;
+      border-radius: 20px;
+      padding: 20px;
+      margin: 0 auto 20px;
+    }
+    .light {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      margin: 15px auto;
+      position: relative;
+      cursor: pointer;
+    }
+    .red { background: red; }
+    .yellow { background: yellow; }
+    .green { background: green; }
+    .tooltip {
+      display: none;
+      position: absolute;
+      left: 100%;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #fff;
+      border: 1px solid #ccc;
+      padding: 10px;
+      border-radius: 8px;
+      width: 200px;
+      text-align: left;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      z-index: 10;
+    }
+    .light:hover .tooltip { display: block; }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      margin: 10px 0;
+      font-size: 16px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn-primary { background: #4caf50; color: white; }
+    .btn-primary:hover { background: #43a047; }
+    .btn-secondary { background: #0288d1; color: white; }
+    .btn-secondary:hover { background: #0277bd; }
+    .hidden { display: none; }
+    .checklist label {
+      display: block;
+      text-align: left;
+      margin: 8px 0;
+    }
+    .result {
+      font-size: 1.4em;
+      font-weight: bold;
+      margin-top: 20px;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Pantalla principal -->
+    <div id="main-screen">
+      <h1>Encuesta de Urgencias</h1>
+      <div class="traffic-light">
+        <div class="light red">
+          <div class="tooltip">
+            <strong>Rojo (Urgencia grave):</strong>
+            <ul>
+              <li>Infarto</li>
+              <li>Fractura expuesta</li>
+              <li>Herida por arma de fuego o cuchillo</li>
+              <li>Accidente grave de tránsito</li>
+              <li>Paro cardiorrespiratorio</li>
+              <li>Dificultad respiratoria severa</li>
+            </ul>
+          </div>
+        </div>
+        <div class="light yellow">
+          <div class="tooltip">
+            <strong>Amarillo (Urgencia media):</strong>
+            <ul>
+              <li>Asma descontrolada</li>
+              <li>Diabetes con hipoglucemia o hiperglucemia</li>
+              <li>Dolor abdominal fuerte</li>
+              <li>Fiebre muy alta (≥39°C)</li>
+              <li>Reacciones alérgicas moderadas</li>
+              <li>Vómito o diarrea persistente</li>
+            </ul>
+          </div>
+        </div>
+        <div class="light green">
+          <div class="tooltip">
+            <strong>Verde (Baja urgencia):</strong>
+            <ul>
+              <li>Gripa</li>
+              <li>Faringitis</li>
+              <li>Dolor de cabeza leve</li>
+              <li>Dolor de garganta</li>
+              <li>Fiebre baja (&lt;38°C)</li>
+              <li>Resfriado común</li>
+              <li>Tos leve</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p><strong>¿Tienes alguna de estas enfermedades?</strong></p>
+      <button class="btn btn-primary" onclick="showDiseases()">✅ Sí, tengo una de estas</button>
+      <button class="btn btn-secondary" onclick="showSymptoms()">❓ No, o no sé</button>
+    </div>
+
+    <!-- Pantalla de enfermedades (Botón 1) -->
+    <div id="diseases-screen" class="hidden">
+      <h1>Selecciona tu enfermedad o situación</h1>
+      <form id="diseaseForm">
+        <div class="checklist">
+          <label><input type="checkbox" name="disease" value="critico"> Infarto</label>
+          <label><input type="checkbox" name="disease" value="critico"> Fractura expuesta</label>
+          <label><input type="checkbox" name="disease" value="critico"> Herida profunda o disparo</label>
+          <label><input type="checkbox" name="disease" value="critico"> Accidente de tránsito grave</label>
+          <label><input type="checkbox" name="disease" value="intermedio"> Asma</label>
+          <label><input type="checkbox" name="disease" value="intermedio"> Diabetes descontrolada</label>
+          <label><input type="checkbox" name="disease" value="intermedio"> Reacción alérgica moderada</label>
+          <label><input type="checkbox" name="disease" value="intermedio"> Fiebre muy alta</label>
+          <label><input type="checkbox" name="disease" value="leve"> Gripa</label>
+          <label><input type="checkbox" name="disease" value="leve"> Faringitis</label>
+          <label><input type="checkbox" name="disease" value="leve"> Resfriado común</label>
+          <label><input type="checkbox" name="disease" value="leve"> Dolor de cabeza leve</label>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="evaluateDiseases()">Enviar</button>
+      </form>
+      <p class="result" id="diseaseResult"></p>
+    </div>
+
+    <!-- Pantalla de síntomas (Botón 2) -->
+    <div id="symptoms-screen" class="hidden">
+      <h1>Selecciona tus síntomas</h1>
+      <form id="symptomForm">
+        <div class="checklist">
+          <label><input type="checkbox" name="symptom" value="critico"> Dolor intenso en el pecho</label>
+          <label><input type="checkbox" name="symptom" value="critico"> Dificultad grave para respirar</label>
+          <label><input type="checkbox" name="symptom" value="critico"> Pérdida de conciencia</label>
+          <label><input type="checkbox" name="symptom" value="critico"> Sangrado abundante</label>
+          <label><input type="checkbox" name="symptom" value="critico"> Convulsiones</label>
+          <label><input type="checkbox" name="symptom" value="intermedio"> Fiebre muy alta (≥39°C)</label>
+          <label><input type="checkbox" name="symptom" value="intermedio"> Dolor abdominal fuerte</label>
+          <label><input type="checkbox" name="symptom" value="intermedio"> Vómito o diarrea persistente</label>
+          <label><input type="checkbox" name="symptom" value="intermedio"> Mareo intenso</label>
+          <label><input type="checkbox" name="symptom" value="leve"> Tos leve</label>
+          <label><input type="checkbox" name="symptom" value="leve"> Dolor de garganta</label>
+          <label><input type="checkbox" name="symptom" value="leve"> Fiebre baja (&lt;38°C)</label>
+          <label><input type="checkbox" name="symptom" value="leve"> Dolor de cabeza leve</label>
+          <label><input type="checkbox" name="symptom" value="leve"> Malestar general leve</label>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="evaluateSymptoms()">Enviar</button>
+      </form>
+      <p class="result" id="symptomResult"></p>
+    </div>
+  </div>
+
+  <script>
+    function showDiseases() {
+      document.getElementById('main-screen').classList.add('hidden');
+      document.getElementById('diseases-screen').classList.remove('hidden');
+    }
+
+    function showSymptoms() {
+      document.getElementById('main-screen').classList.add('hidden');
+      document.getElementById('symptoms-screen').classList.remove('hidden');
+    }
+
+    function evaluateDiseases() {
+      const selected = document.querySelectorAll('input[name="disease"]:checked');
+      let level = "leve";
+      selected.forEach(el => {
+        if(el.value === "critico") level = "critico";
+        else if(el.value === "intermedio" && level !== "critico") level = "intermedio";
+      });
+      displayResult('diseaseResult', level);
+    }
+
+    function evaluateSymptoms() {
+      const selected = document.querySelectorAll('input[name="symptom"]:checked');
+      let level = "leve";
+      selected.forEach(el => {
+        if(el.value === "critico") level = "critico";
+        else if(el.value === "intermedio" && level !== "critico") level = "intermedio";
+      });
+      displayResult('symptomResult', level);
+    }
+
+    function displayResult(elementId, level) {
+      let message = "";
+      if(level === "critico") {
+        message = "🔴 URGENCIA ROJA: Necesitas atención inmediata, se esta enviando una ambulancia a su ubicacion.";
+      } else if(level === "intermedio") {
+        message = "🟡 URGENCIA AMARILLA: Puedes esperar un poco, seras atendido pronto.";
+      } else {
+        message = "🟢 URGENCIA VERDE: Tu caso no es grave, puedes esperar a ser atendido.";
+      }
+      document.getElementById(elementId).innerText = message;
+    }
+  </script>
+</body>
+</html>
